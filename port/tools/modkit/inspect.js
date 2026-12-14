@@ -48,7 +48,7 @@ function readIndex(text) {
 }
 
 function matches(row, query, scene, format) {
-  const values = row.names ? [row.slot, ...row.names] : [row.id, row.size, row.format, row.scene];
+  const values = row.names ? [row.slot, ...row.names, row.team || ''] : [row.id, row.size, row.format, row.scene];
   return (!scene || row.scene === scene) && (!format || row.format === format) &&
     query.trim().toLowerCase().split(/\s+/).every(term => values.join(' ').toLowerCase().includes(term));
 }

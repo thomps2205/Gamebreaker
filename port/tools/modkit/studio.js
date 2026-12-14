@@ -19,6 +19,7 @@ function selectTab(name) {
     'Open game_files/database/xdbplyr.adf. Slots are zero-based. The three strings and raw unsigned fields are shown without guessing their gameplay meanings.';
   for (const id of ['folder','scene','format']) el(id).hidden = !tex;
   el('file').hidden = tex;
+  el('localRoster').hidden = tex || el('desktop').hidden;
   el('search').placeholder = tex ? 'Fingerprint, size or format' : 'Name or slot';
   el('search').value = el('scene').value = '';
   el('format').replaceChildren(new Option('All formats',''));
@@ -45,6 +46,7 @@ function show(row) {
     body.append(node('p', 'Record byte offset ' + row.offset + ' • 202 bytes'));
     [2,4,58].forEach((off,i) => body.append(node('p',
       '+' + off + ' → string offset ' + row.refs[i] + ' • ' + (row.names[i] || '(empty)'))));
+    if (sets.roster.version) desktopEditor(row,body);
     body.append(node('small','Byte offset within record / unsigned 16-bit value'));
     body.append(node('pre',row.fields.map((v,i) =>
       '+' + String(i*2).padStart(3,'0') + '    ' + String(v).padStart(5) +
@@ -59,6 +61,7 @@ function show(row) {
     input.setAttribute('aria-label','Replacement path');
     input.onclick = () => input.select();
     body.append(input);
+    if (!el('desktop').hidden) replacement(row,body);
   }
   el('detail').showModal();
 }
@@ -80,7 +83,7 @@ function render(index) {
     card.className = 'card';
     if (row.names) {
       card.append(node('small','SLOT ' + row.slot), node('b',row.names.slice(1).join(' · ')),
-        node('span',row.names[0] || '—'));
+        node('span',row.names[0] || '—'),node('small',row.team || ''));
     } else {
       if (row.file) urls.push(row.url = URL.createObjectURL(row.file));
       card.append(imageFor(row),node('code',row.id),node('small',[row.scene,row.size,row.format].join(' • ')));
