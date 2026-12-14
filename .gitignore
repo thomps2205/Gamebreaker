@@ -105,3 +105,28 @@ release-signing.key
 *.pfx
 *.p12
 
+# Private development runs, loose disc content and extracted archive entries.
+/private/
+*.adf
+*.viv
+*.xsh
+*.shpx
+*.eus
+*.big
+*.elf
+xf[0-9][0-9][0-9][0-9][0-9][0-9]
+*.dds
+*.zip
+*.7z
+*.rar
+*.wav
+*.mp3
+*.mp4
+*.bmp
+*.png
+*.jpg
+*.jpeg
+game_stdout.txt
+game_stderr.txt
+run.txt
+

@@ -1,0 +1,44 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'">
+<title>Gamebreaker • Mod studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111315;color:#f4f3e9;font:15px/1.5 system-ui}
+main{width:min(1380px,94%);margin:28px auto}header,nav,.tools,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}strong{font:italic 900 24px Arial;letter-spacing:-1px}
+em,small,#status{color:#afb7b6}em{font:600 12px monospace;letter-spacing:1px}
+h1{font:italic 900 clamp(32px,5vw,60px)/1 Arial;letter-spacing:-.04em;margin:32px 0 14px}
+button,input,select,.pick{font:inherit;color:inherit;background:#202427;border:1px solid #43494b;border-radius:6px;padding:10px 15px}
+button,.pick,select{cursor:pointer}button:hover,.pick:hover,button[aria-pressed=true]{border-color:#caff57;color:#caff57}
+.pick,.pick:hover{color:#111315;background:#caff57;font-weight:750}.pick:focus-within{outline:3px solid white}
+.pick input{position:absolute;width:1px;height:1px;opacity:0;padding:0}input[type=search]{flex:1;min-width:160px}
+button:disabled{opacity:.4;cursor:default}nav{margin-top:25px;border-top:1px solid #34383b;padding-top:18px}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:12px}
+.card{text-align:left;min-width:0;overflow-wrap:anywhere;display:grid;gap:4px;padding:12px}
+img{display:block;width:100%;height:160px;object-fit:contain;background:repeating-conic-gradient(#303538 0 25%,#24282b 0 50%) 0/18px 18px}
+code,small{font:13px/1.6 Consolas,monospace}footer{margin:18px 0}dialog{background:#191c20;color:inherit;border:1px solid #52585b;border-radius:12px;width:min(680px,94%);overflow:auto;max-height:90vh}
+dialog::backdrop{background:#000b}dialog img{height:44vh}dialog input{width:100%;font-family:monospace}
+pre{overflow:auto;max-height:45vh}#help{max-width:78ch;color:#c3cccb}b{color:#caff57}[hidden]{display:none!important}
+</style>
+<main>
+<header><strong>GAMEBREAKER</strong><em>LOCAL FILES ONLY / READ ONLY</em></header>
+<nav><button id="textures" aria-pressed="true">Textures</button><button id="roster" aria-pressed="false">Roster</button></nav>
+<h1 id="title">Texture browser</h1>
+<p id="help"></p>
+<div class="tools">
+<label class="pick" id="folder">Choose dump folder<input id="dump" type="file" webkitdirectory multiple></label>
+<label class="pick" id="file" hidden>Choose player ADF<input id="adf" type="file" accept=".adf"></label>
+<input type="search" id="search" aria-label="Search results">
+<select id="scene" aria-label="Scene"><option value="">All scenes</option><option>2D</option><option>3D</option></select>
+<select id="format" aria-label="Texture format"></select>
+</div>
+<p id="status" role="status"></p>
+<section id="results"></section>
+<footer><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></footer>
+</main>
+<dialog id="detail"><header><strong id="heading"></strong><button id="close">Close</button></header><div id="body"></div></dialog>
+<script src="inspect.js"></script>
+<script src="studio.js"></script>
+</html>
