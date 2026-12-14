@@ -23,7 +23,7 @@ function action(button, fn) {
 }
 function update(info) {
   el('profileInfo').textContent=info.id==='original' ? 'Original files · mods disabled · independent saves' :
-    'Custom profile · supply your own modern content · active mods in order: '+(info.active.join(', ') || 'none');
+    (info.id==='sandbox'?'Experimental Sandbox · isolated saves · active mods: ':'Custom profile · supply your own modern content · active mods in order: ')+(info.active.join(', ') || 'none');
   el('paths').textContent=info.home+'  →  data\\mods, data\\saves, texture_dump';
   el('conflicts').textContent=info.clashes.length ?
     'Possible conflicts ('+info.clashes.length+'): '+info.clashes.slice(0,20).join(' | ') :
@@ -41,7 +41,7 @@ async function openRoster() {
   const r=await call('roster');
   sets.roster={...r,loaded:true,summary:'Profile roster · search by name, team or slot'};
   selectTab('roster');
-  return current()==='modern'?'Select a player to edit.':'Original is read-only. Choose Modern NBA to edit.';
+  return current()!=='original'?'Select a player to edit.':'Original is read-only. Choose Modern NBA to edit.';
 }
 function desktopEditor(row,body) {
   body.append(node('p','Team lists: '+(row.lists.join(' · ') || 'none')));
@@ -62,6 +62,7 @@ function desktopEditor(row,body) {
     }
     body.append(group);
   }
+  if (row.team) appearancePanel(row,body);
   const stats=node('details','');
   stats.append(node('summary','11 possible ratings · meanings unconfirmed'));
   for (let i=16;i<=26;i++) {
@@ -73,8 +74,9 @@ function desktopEditor(row,body) {
     line.append(meter,node('small',' '+row.fields[i]+' · observed '+Math.min(...col)+'–'+Math.max(...col)));
     stats.append(line);
   }
+  if(current()==='sandbox') ratingControls(row,stats);
   body.append(stats);
-  if (current()!=='modern') return;
+  if (current()==='original') return;
   const fields=['Family name','Given name'].map((label,i)=>{
     const wrap=node('label',label+' · '+row.limits[i]+' bytes maximum');
     const field=document.createElement('input');
@@ -102,7 +104,7 @@ function desktopEditor(row,body) {
     label.append(swap);
     body.append(label);
   }
-  body.append(node('p','Printable ASCII only. Edits change the Modern Studio overlay. Other roster mods may take priority.'));
+  body.append(node('p','Printable ASCII only. Edits change this profile only. Other roster mods may take priority.'));
   const save=node('button','Save roster edit');
   const feedback=node('b','');
   feedback.id='feedback';
@@ -118,6 +120,7 @@ function desktopEditor(row,body) {
 }
 
 function replacement(row,body) {
+  if (!row.file && catalog?.textures.some(t=>t.id===row.id)) body.prepend(picture(row.id));
   const matches=catalog?.textures.filter(t=>t.id===row.id);
   body.append(node('p',matches?.length ? matches.length+' matching entries · '+matches.slice(0,4).map(t=>t.source+' '+t.tag).join(' · ') :
     'A replacement affects every draw with this fingerprint. Index archives to check for shared uses.'));
@@ -126,7 +129,7 @@ function replacement(row,body) {
   field.accept='image/png';
   const preview=new Image();
   preview.hidden=true;
-  const save=node('button','Install PNG in Modern');
+  const save=node('button','Install PNG in '+(current()==='sandbox'?'Sandbox':'Modern'));
   const feedback=node('b','');
   feedback.id='feedback';
   save.disabled=true;
@@ -151,8 +154,8 @@ function replacement(row,body) {
       for (let i=0;i<bytes.length;i+=16384) binary+=String.fromCharCode(...bytes.subarray(i,i+16384));
       png=btoa(binary);
       preview.hidden=false;
-      feedback.textContent=preview.naturalWidth+' × '+preview.naturalHeight+' · '+(current()==='modern'?'Ready to install':'Select Modern to install');
-      save.disabled=current()!=='modern';
+      feedback.textContent=preview.naturalWidth+' × '+preview.naturalHeight+' · '+(current()!=='original'?'Ready to install':'Select Modern or Sandbox to install');
+      save.disabled=current()==='original';
     } catch(e) {feedback.textContent=e.message;}
   };
   action(save,async()=>{
@@ -172,14 +175,14 @@ function listAssets() {
   const kind=el('kind').value, q=el('assetSearch').value.trim().toLowerCase();
   const models=kind==='ELF';
   const rows=(models?catalog.models:catalog.textures).filter(t=>{
-    const name=models?t.hints.join(' '):labels[t.tag]||t.tag;
+    const name=models?[...t.flags,...t.hints].join(' '):labels[t.tag]||t.tag;
     return (models || !kind || name===kind) && [name,t.source,t.id,t.size].join(' ').toLowerCase().includes(q);
   });
   el('assetStatus').textContent=rows.length+' results · showing up to 100 · narrow with search';
   el('assetList').replaceChildren();
   for (const t of rows.slice(0,100)) {
     const div=node('div',t.source+' · ');
-    if (models) div.append(node('small',t.hints.join(', ')||'No material hints'));
+    if (models) { const inspect=node('button','Inspect ELF'); inspect.onclick=()=>inspectModel(t); div.append(inspect,node('small',t.hints.join(', ')||'No material hints')); }
     else {
       const pick=node('button',(labels[t.tag]||t.tag)+' · '+t.size);
       pick.onclick=()=>inspectMaterial(t);
@@ -193,7 +196,7 @@ if (location.hostname==='127.0.0.1' && /^[a-f0-9]{64}$/.test(sessionKey)) {
   document.querySelector('header em').textContent='LOCAL STUDIO / DEVELOPMENT';
   action(el('refresh'),refresh);
   action(el('play'),async()=>{
-    if (current()==='modern' && (await call('status')).clashes.length && !confirm('Conflicts detected. Launch anyway?')) return 'Launch cancelled';
+    if (current()!=='original' && (await call('status')).clashes.length && !confirm('Conflicts detected. Launch anyway?')) return 'Launch cancelled';
     await call('play',{dump:el('capture').checked});
     return 'Game started. Close the game and refresh before editing.';
   });

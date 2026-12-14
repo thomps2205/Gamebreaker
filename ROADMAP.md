@@ -16,3 +16,11 @@ Keep a mods-off reference build for every milestone. Preserve stock timing, cont
 | P4 | Release engineering | Test clean setup and upgrade with a separate profile, audit licenses and distribution contents, document rollback. Publish only approved code and independently authored assets |
 
 Run synthetic tests on code-only machines. Keep all tests requiring a disc on a private Windows host. Prioritize regressions in saves, game speed and input over cosmetic features.
+
+## Phase 2 checkpoints
+
+- Tested all eleven candidate columns at their observed minimums. Identify skills using matched low/high drills, repeated outcomes and runtime reads. Record findings in docs/PHASE2.md.
+- Validate each player appearance variant in selection, match and replay, including shared materials. Resolve accessories and nickname references separately.
+- Establish triangle indices and stream semantics for one named court object. Compare an OBJ in Blender against a known court view before attempting an original replacement. Then identify collision geometry separately.
+- Trace the 241-player divide-by-zero. Establish allocator bounds, save layout and UI enumeration before adding a thirtieth NBA team. A 50th team-table record reached a court.
+- Verify manual gameplay and save reload for an edited Modern roster. Profiles, paired team swaps, batch imports and restoration already have automated checks.

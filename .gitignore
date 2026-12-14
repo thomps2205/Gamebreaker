@@ -130,3 +130,10 @@ game_stdout.txt
 game_stderr.txt
 run.txt
 
+# Local geometry exports and Blender projects may contain game data
+*.gltf
+*.glb
+*.blend
+*.blend1
+*.fbx
+*.mtl

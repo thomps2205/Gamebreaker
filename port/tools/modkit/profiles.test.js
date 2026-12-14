@@ -92,3 +92,30 @@ test('archive validation rejects bad ranges and invalid DXT3 lengths',()=>{
   assert.throws(()=>fingerprint(Buffer.alloc(8),4,4));
   assert.match(fingerprint(Buffer.alloc(16),4,4),/^[a-f0-9]{16}$/);
 });
+
+test('roster plans validate each edit before publishing the overlay',()=>{
+  const {applyPlan}=require('./roster');
+  const [p,t]=fixture(),version=roster(p,t).version;
+  const req={version,changes:[{slot:1,number:50},{slot:2,names:['A','X']}]};
+  const result=applyPlan(p,t,req),rows=roster(result.players,result.teams).rows;
+  assert.equal(rows[1].fields[5],50);
+  assert.equal(rows[2].names[1],'X');
+  assert.throws(()=>applyPlan(p,t,{...req,changes:[...req.changes,{slot:2,number:50}]}));
+  assert.equal(roster(p,t).version,version);
+});
+test('rating trial writes one word in Sandbox and keeps other profiles isolated',t=>{
+  const root=temp(t),dir=join(root,'game_files','database');
+  fs.mkdirSync(dir,{recursive:true});
+  const [players,teams]=fixture();
+  players.writeUInt16LE(77,52+202+32);
+  fs.writeFileSync(join(dir,'xdbplyr.adf'),players);fs.writeFileSync(join(dir,'xdbteam.adf'),teams);
+  const p=new Profile(root,'sandbox');
+  const req={version:p.roster().version,slot:0,offset:32,value:77};
+  assert.throws(()=>new Profile(root,'modern').ratingTrial(req));
+  assert.throws(()=>p.ratingTrial({...req,value:78}));
+  p.ratingTrial(req);
+  const expected=Buffer.from(players);expected.writeUInt16LE(77,84);
+  assert.deepEqual(p.tables()[0],expected);
+  p.restore(p.status().backups[0]);
+  assert.deepEqual(p.tables()[0],players);
+});

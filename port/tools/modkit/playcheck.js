@@ -8,8 +8,8 @@ const {readIndex}=require('./inspect');
 const {indexAssets}=require('./archive');
 const root=path.resolve(__dirname,'../../..');
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
-async function play(profile,seconds) {
-  const child=profile.launch(true,true);
+async function play(profile,seconds,dump=true) {
+  const child=profile.launch(true,dump);
   const exit=new Promise((resolve,reject)=>{child.once('exit',resolve);child.once('error',reject);});
   const pid=child.pid;
   if (!pid) throw Error('Game did not start');
@@ -67,4 +67,5 @@ async function main() {
   assert.match(await play(original,12),/every mod off/);
   console.log('PASS original');
 }
-main().catch(e=>{console.error(e.code==='ERR_ASSERTION'?e.stack.split('\n').filter(l=>l.includes('at main')||l.includes('at play')):e.message);process.exitCode=1;});
+module.exports={play};
+if (require.main===module) main().catch(e=>{console.error(e.code==='ERR_ASSERTION'?e.stack.split('\n').filter(l=>l.includes('at main')||l.includes('at play')):e.message);process.exitCode=1;});

@@ -122,3 +122,23 @@ Run `node --test port/tools/modkit/inspect.test.js port/tools/modkit/profiles.te
 - Seven synthetic tests passed. These include no-op byte equality, reversible edits, duplicate-number and bad-reference rejection, separate save trees, restore and conflict order. A headless Chrome integration run on a private copy passed roster selection, name and number edits, a trade, group display, court lookup, PNG preview, installation and rollback. An API request without the session key was rejected. The first UI run discovered an unrelated installed game was blocking edits. The guard now checks the full development executable path.
 - The final native check passed a 40-second Modern run followed by 12 seconds each in restored Modern and Original. The engine logged both modified ADF files, the winning PNG in a deliberate collision, and replacements matching head, jers, shoe, body and cort. The restored roster hash matched its original pair and the Original run logged all mods disabled. Each window responded and returned exit 0. The harness uses the launcher's Profile.launch method directly.
 - These checks establish file selection and renderer use. They do not confirm the displayed name, number, team, artwork alignment, controller feel, live save reload or a full match. Check those manually before treating a custom roster as production-ready. The custom profile is empty until populated. No real-world current roster is shipped.
+
+## Phase 2 Studio, 14 December 2026
+
+Resumed from c695baa with the archive and server work in progress. The earlier push completed at c695baa. The private result file recorded a stock control and all eleven rating-column loading trials. See [Phase 2 research](docs/PHASE2.md) for field offsets, measured ranges, appearance tests, ELF stream layouts and the failed expansion probe.
+
+Run ModStudio.cmd. The desktop now has Players, Teams, Courts, Textures, Models, Mod Manager and Game Launcher views. Original starts with mods disabled. Sandbox keeps independent saves, overlays and backups. In Sandbox, Players exposes a single-field trial control and stock body and shoe previews. Models displays local geometry candidates and an OBJ workbench. Courts links each surface and model to its originating archive. The static file viewer remains available without a local server.
+
+Teams accepts local JSON plans for Modern or Sandbox. Each change uses the same validation as the player editor. All changes are computed before one backup and publication. Example using synthetic inputs:
+
+```json
+{"changes":[{"slot":0,"names":["A","Z"]},{"slot":5,"number":77}]}
+```
+
+Choose the file, review the slots and click Apply roster plan. The existing name budgets and jersey-number constraints apply. Team swaps refer to player slots. The Modern profile starts empty.
+
+Verification used 14 synthetic tests, a headless Chrome end-to-end test, 12 rating runs, three appearance runs and two capacity probes. The browser exercised an orbit/UV viewer entry, back-and-forth navigation, a sandbox appearance write, a single-word trial, roster import, court lookup, PNG installation and restore. The 241-player experiment crashed in its disposable process. Meaningful skill outcomes, player-level visual appearance, geometry import and full-match save/reload remain open.
+
+Run `node --test port/tools/modkit/*.test.js`. For the private browser, rating and native checks, use Node with browser-check.cjs, trials.js, sandbox-check.js or capacity-check.js under port/tools/modkit. The browser harness creates a separate local copy. Native tests open muted game windows. Run capacity-check.js with xdbteam.adf to select the team case separately.
+
+The reviewed work covers archive.js, server.js, the roster and profile modules, viewer and appearance modules, desktop navigation, tests, docs and Git exclusions. The audit search found no published Gamebreaker findings in accessible ChatGPT Spaces, Google Drive results or the fork's GitHub issues and audit branches. A direct audit link would allow further review.

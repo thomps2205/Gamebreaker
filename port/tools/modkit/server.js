@@ -4,11 +4,27 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {randomBytes}=require('node:crypto');
 const {execFileSync,spawn}=require('node:child_process');
 const {Profile}=require('./profiles');
-const {indexAssets}=require('./archive');
+const {indexAssets,preview}=require('./archive');
+const {variants,applyAppearance}=require('./appearance');
+const {readRoster}=require('./inspect');
 const root=path.resolve(__dirname,'../../..');
 const token=randomBytes(32).toString('hex');
 const site=new Map([['/','studio.html'],['/inspect.js','inspect.js'],['/studio.js','studio.js'],['/desktop.js','desktop.js']]);
 let origin,game,assets;
+site.set('/phase.js','phase.js');
+site.set('/geometry.js','geometry.js');
+const xf=path.join(root,'game_files','xf');
+function catalog() {
+  if(!assets) {
+    const a=indexAssets(xf);
+    try {
+      const stock=fs.readFileSync(path.join(root,'game_files','database','xdbplyr.adf'));
+      a.options=variants(readRoster(stock).rows,a.textures);
+    } catch(e) { a.variantError=e.message; }
+    assets=a;
+  }
+  return assets;
+}
 function running() {
   if (game) return true;
   // The installed release and its launcher also use the name gamebreaker.exe.
@@ -23,7 +39,8 @@ async function api({action,profile,input}) {
   const p=new Profile(root,profile);
   if (action==='status') return {...p.status(),running:running()};
   if (action==='roster') return p.roster();
-  if (action==='assets') return assets??=indexAssets(path.join(root,'game_files','xf'));
+  if (action==='assets') return catalog();
+  if (action==='picture'||action==='geometry') return preview(xf,catalog(),action,input);
   if (running()) throw Error('Close the game before launching, editing or restoring.');
   if (action==='play') {
     game=p.launch(false,!!input?.dump);
@@ -34,7 +51,9 @@ async function api({action,profile,input}) {
     });
     return {started:true};
   }
-  if (action==='edit') p.modify(input);
+  if (action==='ratingTrial') p.ratingTrial(input);
+  else if (action==='appearance') applyAppearance(p,catalog(),input);
+  else if (action==='edit'||action==='applyPlan') p.modify(input,action==='applyPlan');
   else if (action==='replace') p.replace(input.id,Buffer.from(input.png,'base64'));
   else if (action==='backup') p.backup();
   else if (action==='restore') p.restore(input);

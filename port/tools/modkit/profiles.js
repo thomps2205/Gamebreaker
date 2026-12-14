@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const {join}=require('node:path');
 const {randomUUID,createHash}=require('node:crypto');
-const {roster,edit}=require('./roster');
+const {roster,edit,applyPlan}=require('./roster');
 const {spawn}=require('node:child_process');
 
 function checkTree(dir) {
@@ -52,7 +52,7 @@ function conflicts(mods) {
 
 class Profile {
   constructor(root,id,base=join(root,'private','studio')) {
-    if (!['original','modern'].includes(id)) throw Error('Invalid profile');
+    if (!['original','modern','sandbox'].includes(id)) throw Error('Invalid profile');
     this.root=root;
     this.id=id;
     this.home=join(base,id);
@@ -74,7 +74,7 @@ class Profile {
   }
   status() {
     return {id:this.id,home:this.home,backups:fs.readdirSync(this.backups).filter(s=>/^\d{13}-[a-f0-9-]{36}$/.test(s)).sort().reverse(),
-      ...(this.id==='modern'?conflicts(this.mods):{active:[],clashes:[]})};
+      ...(this.id!=='original'?conflicts(this.mods):{active:[],clashes:[]})};
   }
   // Copy into a sibling first. Publish only complete pairs and keep the old tree.
   change(fn,restore) {
@@ -103,18 +103,35 @@ class Profile {
     checkTree(this.data);
     return ['xdbplyr.adf','xdbteam.adf'].map(name=>{
       const file=join(this.mods,'Studio','database',name);
-      return fs.readFileSync(this.id==='modern' && fs.existsSync(file)?file:join(this.root,'game_files','database',name));
+      return fs.readFileSync(this.id!=='original' && fs.existsSync(file)?file:join(this.root,'game_files','database',name));
     });
   }
   roster() { return roster(...this.tables()); }
+  ratingTrial({version,slot,offset,value}) {
+    if(this.id!=='sandbox') throw Error('Rating experiments require Sandbox');
+    this.writable();
+    const [players,teams]=this.tables(), state=roster(players,teams);
+    if(state.version!==version || !Number.isInteger(slot) || !state.rows[slot] ||
+       !Number.isInteger(offset) || offset%2 || offset<32 || offset>52)
+      throw Error('Invalid or stale rating trial');
+    const stock=fs.readFileSync(join(this.root,'game_files','database','xdbplyr.adf'));
+    const column=require('./inspect').readRoster(stock).rows.map(r=>r.fields[offset/2]);
+    if(!Number.isInteger(value)||value<Math.min(...column)||value>Math.max(...column))
+      throw Error('Value exceeds observed field range');
+    players.writeUInt16LE(value,state.rows[slot].offset+offset);
+    this.change(dir=>{
+      fs.mkdirSync(join(dir,'database'),{recursive:true});
+      fs.writeFileSync(join(dir,'database','xdbplyr.adf'),players);
+    });
+  }
   writable() {
-    if (this.id!=='modern') throw Error('Original profile is read-only');
+    if (this.id==='original') throw Error('Original profile is read-only');
     if (fs.existsSync(join(this.mods,'load_order.txt')) && !this.status().active.includes('studio'))
       throw Error('Enable Studio in load_order.txt first.');
   }
-  modify(input) {
+  modify(input,batch=false) {
     this.writable();
-    const result=edit(...this.tables(),input);
+    const result=(batch?applyPlan:edit)(...this.tables(),input);
     this.change(dir=>{
       fs.mkdirSync(join(dir,'database'),{recursive:true});
       fs.writeFileSync(join(dir,'database','xdbplyr.adf'),result.players);

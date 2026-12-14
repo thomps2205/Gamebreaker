@@ -37,7 +37,7 @@ function roster(players,teams) {
     });
     r.lists=clubs.filter(c=>c.slots.includes(r.slot)).map(c=>c.name);
   }
-  return {rows,pool,version:digest(players,teams)};
+  return {rows,clubs,pool,version:digest(players,teams)};
 }
 
 function edit(players,teams,{slot,swap,names,version,number}) {
@@ -78,4 +78,20 @@ function edit(players,teams,{slot,swap,names,version,number}) {
   }
   return {players:p,teams:t};
 }
-module.exports={roster,edit};
+// Apply a list of existing editor operations in memory. One failure discards the batch.
+function applyPlan(players,teams,{version,changes}) {
+  if(!Array.isArray(changes)||changes.length<1||changes.length>240)
+    throw Error('Supply 1–240 roster changes');
+  let state=roster(players,teams);
+  if(version!==state.version) throw Error('Reload the profile before importing');
+  for(const change of changes) {
+    if(!change || typeof change!=='object' || !Number.isInteger(change.slot) ||
+       !state.rows[change.slot] || Object.keys(change).some(k=>!['slot','names','swap','number'].includes(k)))
+      throw Error('Invalid roster plan entry');
+    const next=edit(players,teams,{...change,names:change.names??state.rows[change.slot].names.slice(0,2),
+      swap:change.swap??null,version:state.version});
+    players=next.players;teams=next.teams;state=roster(players,teams);
+  }
+  return {players,teams};
+}
+module.exports={roster,edit,applyPlan};
