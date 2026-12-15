@@ -119,3 +119,28 @@ test('rating trial writes one word in Sandbox and keeps other profiles isolated'
   p.restore(p.status().backups[0]);
   assert.deepEqual(p.tables()[0],players);
 });
+
+test('rating study isolates controls and each of the eleven single-player treatments', t => {
+  const {prepare, offsets} = require('./rating-study');
+  const root = temp(t), db = join(root, 'game_files', 'database');
+  const [players, teams] = fixture();
+  for (const offset of offsets) players.writeUInt16LE(85, 52 + 202 + offset);
+  fs.mkdirSync(db, {recursive: true});
+  fs.writeFileSync(join(db, 'xdbplyr.adf'), players);
+  fs.writeFileSync(join(db, 'xdbteam.adf'), teams);
+  for (const control of ['stock', 'sham']) {
+    const {profile} = prepare(root, 0, control);
+    assert.equal(profile.id, control === 'stock' ? 'original' : 'sandbox');
+    assert.deepEqual(profile.tables(), [players, teams]);
+    assert.equal(profile.status().active.includes('studio'), control === 'sham');
+  }
+  for (const offset of offsets) {
+    const {profile} = prepare(root, 0, offset, 'high');
+    const expected = Buffer.from(players);
+    expected.writeUInt16LE(85, 52 + offset);
+    assert.deepEqual(profile.tables(), [expected, teams]);
+  }
+  assert.throws(() => prepare(root, 0, 32, 'low'), /equals stock/);
+  assert.throws(() => prepare(root, 0, 33, 'high'), /even rating offset/);
+  assert.deepEqual(fs.readFileSync(join(db, 'xdbplyr.adf')), players);
+});

@@ -1,5 +1,21 @@
 # Gamebreaker project handoff
 
+## Single-player rating study, 14 December 2026
+
+Work resumed from `3eb8caf` on `dev/native-baseline`. The independent native Windows build used for these experiments has SHA-256 `029ed916a598391ebf9404cc228dbbf5cfdd954407c2d88d674926d30cb4ac34`. The SHA and all meter counts refer to this build and the pinned USA retail data.
+
+The seven verified player-selection meters are Shots (+32), Dunks (+36), Rebounds (+38), Power (+40), Blocks (+42), Steals (+44) and Handles (+46). Each mapping comes from two fresh Sandbox launches with one changed word on slot 100. The original and byte-identical overlay controls agreed. The selected player returned to the same readings after navigating to an unedited teammate and back. See [the comparisons and observed ranges](docs/PHASE2.md#ratings).
+
+`port/tools/modkit/rating-study.js` prepares and checks the overlays. `rating-screen.ps1` drives the native window and reads the labeled meters. `profiles.js` supports waiting at the title for these trials. `desktop.js` and `phase.js` display the verified meter names in the existing player inspector and Sandbox trial selector. `profiles.test.js` checks the isolation of all eleven edits and both controls. `browser-check.cjs` checks the labels in the running Studio.
+
+Run `node --test port/tools/modkit/*.test.js` for the synthetic suite and `node port/tools/modkit/browser-check.cjs` for the private browser integration check. Use `node port/tools/modkit/rating-study.js` for the private native series. Reports, logs, overlays, saves and screenshots reside in ignored disposable directories under `private/`. The development executable and retail tables stay local.
+
+The native series produced 28 accepted launches across two batches, comprising 23 single-word treatments and five controls. A capture timeout interrupted the first batch during +48. The partial launch was excluded. The second batch used `node port/tools/modkit/rating-study.js 48 50 52` with fresh controls. Its final mods-off reading matched both starting stock readings for the selected player and teammate. Both observed endpoints for +34, +48, +50 and +52 left all seven meters at stock. Their on-court meaning remains open.
+
+All 15 synthetic tests passed. Headless Chrome passed the Studio integration check, including eleven selectable offsets, seven labeled meters, the Sandbox single-word write and the other existing Studio workflows.
+
+A separate mods-off pickup pilot drafted three players, accepted the court and rules, loaded the court archive and closed normally. The captures did not establish who possessed the ball at release, the release location or whether slot 100 registered a shot attempt. The pilot contributes no shot outcome to the comparison. The next on-court test needs a repeatable stock possession with those three observations before changing a rating.
+
 ## Local baseline, 14 December 2026
 
 Branch `dev/native-baseline` starts at `fe7c271` (Gamebreaker 0.2.0) in [the fork](https://github.com/thomps2205/Gamebreaker). [Upstream](https://github.com/GamebreakerDev/Gamebreaker) is the reference. This review covers the local checkout, without syncing remote changes. No game behavior has been edited.

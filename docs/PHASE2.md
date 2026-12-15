@@ -6,21 +6,35 @@ All observations refer to the pinned retail executable in docs/BUILDING.md. The 
 
 Offsets are bytes from the start of one 202-byte player record. Each candidate is a little-endian unsigned 16-bit word. The following ranges describe the 240 stock records. trials.js made a stock control overlay, then assigned the minimum of **one column at a time** to every record. Every run used a fresh profile, 60 Hz, a muted 38-second demo and the same native executable. In all twelve runs the engine read the roster overlay, accessed a court archive, passed its GPU comparison, responded to close and exited successfully.
 
-| Byte offset | Observed minimum | Observed maximum | Verified skill or gameplay effect |
-| --- | ---: | ---: | --- |
-| +32 | 30 | 99 | Open |
-| +34 | 1 | 90 | Open |
-| +36 | 0 | 99 | Open |
-| +38 | 5 | 99 | Open |
-| +40 | 5 | 90 | Open |
-| +42 | 5 | 99 | Open |
-| +44 | 0 | 99 | Open |
-| +46 | 0 | 99 | Open |
-| +48 | 30 | 99 | Open |
-| +50 | 0 | 99 | Open |
-| +52 | 0 | 99 | Open |
+The following measurements come from a separate, single-player experiment on slot 100 in the native pickup-game player selector.
 
-Demo team selection varies. These trials measured successful loading and rendering. To test a skill, use Players in Sandbox, open one player's possible ratings, change a single word, and repeat a drill using the same team, opponent, distance, input timing, and baseline save. Record the UI bar, attempts, outcome and elapsed frames at each endpoint. Restore the pre-trial backup and repeat before assigning a label. Trace the corresponding runtime read to distinguish direct and derived ratings.
+| Record offset | Stock range across 240 slots | Slot 100 stock → treatment | Observed player-selection effect |
+| --- | --- | --- | --- |
+| +32 | 30–99 | 90 → 30 | Shots fell from 5 segments to 1 |
+| +34 | 1–90 | 80 → 1 and 80 → 90 | All seven meters stayed at stock |
+| +36 | 0–99 | 65 → 0 | Dunks fell from 4 segments to 0 |
+| +38 | 5–99 | 25 → 99 | Rebounds rose from 2 segments to 5 |
+| +40 | 5–90 | 55 → 5 | Power fell from 3 segments to 1 |
+| +42 | 5–99 | 21 → 99 | Blocks rose from 2 segments to 5 |
+| +44 | 0–99 | 90 → 0 | Steals fell from 5 segments to 0 |
+| +46 | 0–99 | 90 → 0 | Handles fell from 5 segments to 0 |
+| +48 | 30–99 | 90 → 30 and 90 → 99 | All seven meters stayed at stock |
+| +50 | 0–99 | 90 → 0 and 90 → 99 | All seven meters stayed at stock |
+| +52 | 0–99 | 90 → 0 and 90 → 99 | All seven meters stayed at stock |
+
+Each changed meter reproduced in two independently launched Sandbox processes. In those fourteen runs the six other meters and all seven meters of the adjacent, unedited teammate matched the stock control. A zero means the game drew the label with zero filled segments. A stable five-segment meter cannot resolve changes within one display interval.
+
+Demo team selection varies. Those trials established successful loading and rendering. The single-player study below uses a fixed selection and a visible outcome.
+
+### Reproducing a single-player comparison
+
+From the checkout on the private Windows host, run `node port/tools/modkit/rating-study.js`. To repeat selected offsets with fresh controls, append their decimal byte offsets, for example `node port/tools/modkit/rating-study.js 32 34`. The test uses the existing development executable, the English pickup-game menus, Windows OCR, the default keyboard mapping (K confirms) and a 1280 × 960 render target. It posts input only to the window of the process it launches.
+
+Each launch gets a new private save and mod directory. The first control disables mods. The second loads a byte-identical player table through the Sandbox overlay. A treatment changes one little-endian word on standard-team slot 100. The harness compares both complete tables against the expected bytes before launch and checks the native log for the expected mod state after exit.
+
+On the player-selection screen, the harness measures all seven five-segment home meters, selects an unedited teammate, and returns to the target. The stock capture establishes the label positions using OCR. Later captures must match the pixel mask of each label. The game displays the player's given name first. The opposing CPU cycles through players on this screen, so the teammate is the within-run control. Private captures and per-run measurements stay under `private/rating-study-*`.
+
+The first treatment uses the observed endpoint farthest from the player's stock value. If all seven meters stay at baseline, the harness tries the other endpoint when it differs from stock. A changed meter must repeat in a fresh game process. A final mods-off run checks for drift. These measurements describe the selection display. On-court probabilities, timing and animations require separate drills.
 
 ## Appearance
 

@@ -56,6 +56,11 @@ fs.appendFileSync(tools+'/phase.js',`
   await navigate('mods');await navigate('launch');await navigate('mods');
   check(el('manager').isConnected,'manager survived');
   el('profile').value='sandbox'; await navigate('roster');await openRoster();el('results').firstChild.click();
+  const fields=el('detail').querySelector('[aria-label="Candidate rating offset"]');
+  check(fields.options.length===11,'rating count');
+  const labels=Array.from(fields.options,o=>o.textContent);
+  check(labels[0]==='+32 · Shots meter' && labels[1]==='+34 · Unidentified' &&
+    labels.filter(text=>text.endsWith(' meter')).length===7,'verified meter labels');
   const pane=el('appearance').parentNode;pane.open=true;await pane.ontoggle();
   const options=el('appearance').querySelector('select');
   options.selectedIndex=(options.selectedIndex+1)%options.length;options.onchange();

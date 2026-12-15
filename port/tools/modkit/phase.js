@@ -292,7 +292,9 @@ if(!el('desktop').hidden) {
 
 function ratingControls(row,pane) {
   const field=document.createElement('select'),value=document.createElement('input');
-  for(let offset=32;offset<=52;offset+=2) field.add(new Option('Offset +'+offset,offset));
+  for(let offset=32;offset<=52;offset+=2) {
+    field.add(new Option(ratingLabel(offset),offset));
+  }
   value.type='number';
   field.setAttribute('aria-label','Candidate rating offset');
   value.setAttribute('aria-label','Trial value');
@@ -310,5 +312,5 @@ function ratingControls(row,pane) {
       el('notice').textContent='Trial saved. Repeat the same drill, then restore the pre-trial backup for the control.';
     }catch(e){result.textContent=e.message;save.disabled=false;}
   };
-  pane.append(node('p','Sandbox experiment. Record the player, animation, trial count and measured outcome on the control and edited runs.'),field,value,save,result);
+  pane.append(node('p','Meter names refer to the player-selection screen. For on-court trials, record the player, animation, attempts and outcome in both the stock and edited runs.'),field,value,save,result);
 }

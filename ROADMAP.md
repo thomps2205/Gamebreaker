@@ -19,7 +19,7 @@ Run synthetic tests on code-only machines. Keep all tests requiring a disc on a 
 
 ## Phase 2 checkpoints
 
-- Tested all eleven candidate columns at their observed minimums. Identify skills using matched low/high drills, repeated outcomes and runtime reads. Record findings in docs/PHASE2.md.
+- Seven single-player edits reproducibly changed the corresponding player-selection meter. Run matched on-court drills for the remaining four offsets (+34, +48, +50 and +52) and for the link between displayed meters and play. Begin with repeated stock attempts from one marked court location. Record the ball handler, lineup, shot distance, defender position, release frame and make or miss before comparing an edited run. Keep the observed meter mappings in docs/PHASE2.md.
 - Validate each player appearance variant in selection, match and replay, including shared materials. Resolve accessories and nickname references separately.
 - Establish triangle indices and stream semantics for one named court object. Compare an OBJ in Blender against a known court view before attempting an original replacement. Then identify collision geometry separately.
 - Trace the 241-player divide-by-zero. Establish allocator bounds, save layout and UI enumeration before adding a thirtieth NBA team. A 50th team-table record reached a court.

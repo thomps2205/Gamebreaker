@@ -148,7 +148,7 @@ class Profile {
       fs.writeFileSync(join(dir,'textures',id+'.png'),png);
     });
   }
-  launch(smoke=false,dump=false) {
+  launch(smoke=false,dump=false,{waitAtTitle=false}={}) {
     const exe=join(this.root,'port','build-check','gamebreaker.exe');
     const xbe=fs.readFileSync(join(this.root,'game_files','default.xbe'));
     if (createHash('sha256').update(xbe).digest('hex')!=='08389ae31309facd89ec7a1057cec32c4308d734d0b8ad9151437aa511cbdcfe')
@@ -161,7 +161,8 @@ class Profile {
       GB_MODS:this.id==='original'?'0':'1',GB_MODS_DIR:this.mods,GB_SAVE_DIR:join(this.data,'saves'),
       GB_LOG_DIR:join(this.home,'logs'),GB_SCREENSHOT_DIR:join(this.home,'screenshots')});
     if (dump) env.GB_TEXTURE_DUMP=join(this.home,'texture_dump');
-    if (smoke) Object.assign(env,{GB_AUDIO_VOLUME:'0',GB_SKIP_INTRO:'1',GB_DEMO_DELAY:'5',GB_PAUSE_BACKGROUND:'0'});
+    if (smoke) Object.assign(env,{GB_AUDIO_VOLUME:'0',GB_SKIP_INTRO:'1',
+      GB_DEMO_DELAY:waitAtTitle?'0':'5',GB_PAUSE_BACKGROUND:'0'});
     const log=fs.openSync(join(this.home,'logs','session.log'),'w');
     try { return spawn(exe,[],{cwd:this.root,env,stdio:['ignore','ignore',log]}); }
     finally { fs.closeSync(log); }

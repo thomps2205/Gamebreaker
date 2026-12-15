@@ -1,6 +1,11 @@
 ﻿'use strict';
 const sessionKey=location.hash.slice(1);
 const current=()=>el('profile').value;
+const selectionMeters={32:'Shots',36:'Dunks',38:'Rebounds',40:'Power',42:'Blocks',44:'Steals',46:'Handles'};
+function ratingLabel(offset) {
+  const meter=selectionMeters[offset];
+  return '+'+offset+' · '+(meter ? meter+' meter' : 'Unidentified');
+}
 let catalog;
 async function call(action,input) {
   const profile=current();
@@ -64,10 +69,10 @@ function desktopEditor(row,body) {
   }
   if (row.team) appearancePanel(row,body);
   const stats=node('details','');
-  stats.append(node('summary','11 possible ratings · meanings unconfirmed'));
+  stats.append(node('summary','Player ratings · 7 verified selection meters'));
   for (let i=16;i<=26;i++) {
     const col=sets.roster.rows.map(r=>r.fields[i]);
-    const line=node('div','+'+(i*2)+'  ');
+    const line=node('div',ratingLabel(i*2)+'  ');
     const meter=document.createElement('meter');
     meter.max=99;
     meter.value=row.fields[i];
